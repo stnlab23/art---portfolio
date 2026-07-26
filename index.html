@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="selection:bg-neutral-200 selection:text-black">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONOLITH | The Abstract Art Gallery — 2026 Edition</title>
+
+    <meta name="description" content="Curadoria de arte abstrata de luxo. Experiência digital imersiva.">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;700&amp;family=Unbounded:wght@200;500;900&amp;display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'nero': '#0A0A0A',
+              'accent': '#D1D1D1',
+              'gold-dim': '#8C7851'
+            },
+            fontFamily: {
+              'sans': ['Plus Jakarta Sans', 'sans-serif'],
+              'display': ['Unbounded', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+      /* Lenis Smooth Scroll Setup */
+      html.lenis {
+        height: auto;
+      }
+
+      .lenis.lenis-smooth {
+        scroll-behavior: auto;
+      }
+
+      .lenis.lenis-smooth [data-lenis-prevent] {
+        overscroll-behavior: contain;
+      }
+
+      .lenis.lenis-stopped {
+        overflow: hidden;
+      }
+
+      /* Custom Cursor */
+      #custom-cursor {
+        width: 12px;
+        height: 12px;
+        background: white;
+        border-radius: 50%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        mix-blend-mode: difference;
+        transition: transform 0.1s ease-out;
+      }
+
+      /* Typography & Layout Effects */
+      .text-reveal {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+
+      .img-mask {
+        clip-path: inset(100% 0 0 0);
+        transition: clip-path 1.4s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+
+      .img-mask.is-in-view {
+        clip-path: inset(0% 0 0 0);
+      }
+
+      .noise-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('https://grainy-gradients.vercel.app/noise.svg');
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      .line-draw {
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 1s ease;
+      }
+
+      .line-draw.active {
+        transform: scaleX(1);
+      }
+
+      /* Hide Scrollbar */
+      ::-webkit-scrollbar {
+        display: none;
+      }
+
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    </style>
+    <script type="text/javascript" src="./index.js" defer=""></script>
+    <link rel="stylesheet" href="./index.css">
+  </head>
+
+  <body class="bg-nero text-white antialiased font-sans">
+
+    <div id="custom-cursor"></div>
+    <div class="noise-bg"></div>
+
+    <div id="preloader" class="fixed inset-0 bg-white z-[1000] flex items-center justify-center text-black">
+      <div class="overflow-hidden">
+        <span class="font-display font-black text-2xl tracking-tighter block pre-text">MONOLITH.ART</span>
+      </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-[100] px-6 py-8 flex justify-between items-start pointer-events-none">
+      <div class="pointer-events-auto">
+        <h1 class="font-display font-black text-lg leading-none tracking-tighter">MNLTH®</h1>
+        <p class="text-[9px] uppercase tracking-widest text-zinc-500 mt-1">Curated Abstract Art</p>
+      </div>
+
+      <div class="hidden lg:flex gap-12 pointer-events-auto">
+        <a href="#gallery" class="nav-link text-[10px] uppercase tracking-[0.4em] hover:text-zinc-400 transition-colors">Works</a>
+        <a href="#about" class="nav-link text-[10px] uppercase tracking-[0.4em] hover:text-zinc-400 transition-colors">Manifesto</a>
+        <a href="#contact" class="nav-link text-[10px] uppercase tracking-[0.4em] hover:text-zinc-400 transition-colors">Inquiry</a>
+      </div>
+
+      <div class="pointer-events-auto flex flex-col items-end">
+        <button id="menu-trigger" class="group flex items-center gap-4">
+          <span class="text-[10px] uppercase tracking-widest hidden md:block">Index</span>
+          <div class="w-8 h-[2px] bg-white relative overflow-hidden">
+            <div class="absolute inset-0 bg-white -translate-x-full group-hover:translate-x-0 transition-transform"></div>
+          </div>
+        </button>
+      </div>
+    </nav>
+
+    <main data-scroll-container="">
+
+      <section id="hero" class="h-screen relative flex items-center justify-center overflow-hidden px-6">
+        <div class="text-center z-10">
+          <div class="overflow-hidden mb-4">
+            <span class="block text-xs uppercase tracking-[1em] text-zinc-500 animate-pulse">Available Collection 2026</span>
+          </div>
+          <h1 class="font-display text-[15vw] md:text-[12vw] leading-[0.85] font-black uppercase tracking-tighter text-reveal main-title">
+            Transc<span class="italic font-light text-zinc-800">e</span>nd
+          </h1>
+          <div class="flex justify-center gap-20 mt-12 opacity-0 hero-meta">
+            <div class="text-left">
+              <p class="text-[10px] uppercase text-zinc-600 mb-2">Location</p>
+              <p class="text-xs font-medium italic">Tokyo / London</p>
+            </div>
+            <div class="text-left">
+              <p class="text-[10px] uppercase text-zinc-600 mb-2">Philosophy</p>
+              <p class="text-xs font-medium italic">Digital Minimalism</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="absolute bottom-10 left-6 flex items-center gap-4 hero-scroll-hint">
+          <div class="w-[1px] h-12 bg-zinc-800 origin-top scale-y-0 scroll-line transition-transform duration-1000"></div>
+          <span class="text-[9px] uppercase tracking-widest text-zinc-600 rotate-90 origin-left">Scroll to Explore</span>
+        </div>
+      </section>
+
+      <section id="gallery" class="py-40 px-6 max-w-[1800px] mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-32 gap-8">
+          <h2 class="font-display text-4xl md:text-7xl font-bold uppercase tracking-tighter">
+            Selected <br> Curations
+          </h2>
+          <p class="max-w-xs text-zinc-500 text-sm leading-relaxed mb-2">
+            Cada peça é um estudo sobre a compressão do tempo e a distorção da cor em ambientes puramente digitais.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-y-32 md:gap-x-12">
+
+          <div class="md:col-span-8 group">
+            <div class="overflow-hidden relative img-container">
+              <div class="absolute inset-0 bg-white/10 z-10 group-hover:bg-transparent transition-colors duration-700"></div>
+              <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&amp;fit=crop&amp;q=80&amp;w=2000" alt="Art" class="w-full aspect-[16/9] object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105">
+              <div class="absolute top-8 right-8 z-20 text-white mix-blend-difference">
+                <span class="font-display text-4xl">01</span>
+              </div>
+            </div>
+            <div class="mt-8 flex justify-between items-start border-t border-zinc-800 pt-6">
+              <div>
+                <h3 class="font-display text-xl uppercase font-bold tracking-tight">Chromatic Void</h3>
+                <p class="text-[10px] uppercase text-zinc-500 mt-1">Series: Entropy / Resolution</p>
+              </div>
+              <button class="text-xs uppercase tracking-widest hover:text-gold-dim transition-colors">Request Access</button>
+            </div>
+          </div>
+
+          <div class="md:col-span-4 md:mt-48 group">
+            <div class="overflow-hidden relative img-container">
+              <img src="https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&amp;fit=crop&amp;q=80&amp;w=1000" alt="Art" class="w-full aspect-[3/4] object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-110">
+            </div>
+            <div class="mt-8 border-t border-zinc-800 pt-6">
+              <h3 class="font-display text-xl uppercase font-bold">Liquid Logic</h3>
+              <p class="text-sm text-zinc-400 mt-2 leading-relaxed italic">
+                "A beleza reside na imperfeição dos dados."
+              </p>
+            </div>
+          </div>
+
+          <div class="md:col-span-12 my-20">
+            <div class="relative h-[80vh] overflow-hidden group">
+              <img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&amp;fit=crop&amp;q=80&amp;w=2400" class="w-full h-full object-cover fixed-bg grayscale group-hover:grayscale-0 transition-all duration-[2s]" data-scroll="" data-scroll-speed="-2">
+              <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                <h2 class="font-display text-[8vw] uppercase font-black text-outline-white opacity-20 transition-opacity group-hover:opacity-100 cursor-default">
+                  IMMERSED
+                </h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 group">
+            <div class="overflow-hidden bg-zinc-900">
+              <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&amp;fit=crop&amp;q=80&amp;w=1200" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-700">
+            </div>
+            <div class="mt-8 border-t border-zinc-800 pt-6 flex justify-between">
+              <span class="text-[10px] tracking-widest font-bold">LIMITED EDITION [1/5]</span>
+              <i class="ph ph-arrow-up-right text-xl"></i>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 group flex flex-col justify-center px-12">
+            <div class="max-w-md">
+              <span class="text-gold-dim text-xs uppercase tracking-[0.3em] font-bold">Manifesto 02</span>
+              <h2 class="font-display text-4xl mt-6 leading-tight uppercase font-black">
+                A arte é o ruído entre <br> o zero e o um.
+              </h2>
+              <div class="w-16 h-[1px] bg-gold-dim mt-8 line-draw"></div>
+              <p class="mt-8 text-zinc-500 text-sm leading-relaxed">
+                Nossa tecnologia captura o caos inerente aos sistemas generativos, transformando falhas técnicas em poemas visuais.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-white text-black py-32 overflow-hidden">
+        <div class="flex whitespace-nowrap marquee gap-12">
+          <span class="font-display text-[10vw] font-black uppercase tracking-tighter">Join the Circle • Join the Circle • Join the Circle • </span>
+          <span class="font-display text-[10vw] font-black uppercase tracking-tighter">Join the Circle • Join the Circle • Join the Circle • </span>
+        </div>
+      </section>
+
+      <footer id="contact" class="bg-nero pt-40 pb-12 px-6">
+        <div class="max-w-[1800px] mx-auto">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-20 border-b border-zinc-800 pb-32">
+            <div class="md:col-span-2">
+              <h4 class="font-display text-5xl md:text-8xl font-black uppercase tracking-tighter leading-none mb-12">
+                Stay <br> <span class="text-zinc-800">Abstract</span>
+              </h4>
+              <form class="flex gap-4 border-b border-zinc-800 pb-4 max-w-md">
+                <input type="email" placeholder="E-MAIL" class="bg-transparent border-none outline-none text-xs w-full tracking-widest">
+                <button class="text-xs uppercase font-bold hover:text-gold-dim transition-colors">Join</button>
+              </form>
+            </div>
+
+            <div class="flex flex-col gap-6">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-600 font-bold">Primary Contact</span>
+              <div class="text-sm space-y-2">
+                <p class="hover:text-gold-dim transition-colors cursor-pointer">invest@monolith.art</p>
+                <p class="hover:text-gold-dim transition-colors cursor-pointer">gallery@monolith.art</p>
+                <p class="text-zinc-600 mt-4">+44 20 7946 0148</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-6">
+              <span class="text-[10px] uppercase tracking-widest text-zinc-600 font-bold">Studio</span>
+              <div class="text-sm space-y-2 text-zinc-400">
+                <p>Level 24, Shinjuku Park Tower</p>
+                <p>Tokyo, Japan</p>
+                <p>163-1024</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-12 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-4 text-[10px] uppercase tracking-widest text-zinc-600">
+              <span>© 2026 MNLTH STUDIO</span>
+              <span class="w-1 h-1 bg-zinc-800 rounded-full"></span>
+              <span>All Rights Reserved</span>
+            </div>
+
+            <div class="flex gap-12 text-[9px] uppercase tracking-[0.3em] font-bold">
+              <a href="#" class="hover:text-white transition-all underline underline-offset-4">Terms &amp; Regulations</a>
+              <a href="#" class="hover:text-white transition-all underline underline-offset-4">Privacy Framework</a>
+              <a href="#" class="hover:text-white transition-all underline underline-offset-4">DAC Authentication</a>
+            </div>
+
+            <div class="flex gap-4">
+              <div class="w-8 h-8 rounded-full border border-zinc-800 flex items-center justify-center hover:bg-white hover:text-black transition-all cursor-pointer">
+                <i class="ph ph-instagram-logo"></i>
+              </div>
+              <div class="w-8 h-8 rounded-full border border-zinc-800 flex items-center justify-center hover:bg-white hover:text-black transition-all cursor-pointer">
+                <i class="ph ph-x-logo"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-20 text-center">
+            <p class="text-[8px] uppercase tracking-[0.8em] text-zinc-800 font-bold">Engineered by MNLTH Tech Division // V.4.0.2</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // 1. Initialize Smooth Scroll (Lenis)
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        direction: 'vertical',
+        gestureDirection: 'vertical',
+        smooth: true,
+        mouseMultiplier: 1,
+        smoothTouch: false,
+        touchMultiplier: 2,
+        infinite: false,
+      })
+
+      function raf(time) {
+        lenis.raf(time)
+        requestAnimationFrame(raf)
+      }
+      requestAnimationFrame(raf)
+
+      // 2. Custom Cursor Tracking
+      const cursor = document.getElementById('custom-cursor');
+      document.addEventListener('mousemove', (e) => {
+        gsap.to(cursor, {
+          x: e.clientX,
+          y: e.clientY,
+          duration: 0.6,
+          ease: "power3.out"
+        });
+      });
+
+      // Cursor Scaling on Links
+      document.querySelectorAll('a, button, .img-container').forEach(el => {
+        el.addEventListener('mouseenter', () => gsap.to(cursor, {
+          scale: 6
+        }));
+        el.addEventListener('mouseleave', () => gsap.to(cursor, {
+          scale: 1
+        }));
+      });
+
+      // 3. GSAP Animations & ScrollTriggers
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Preloader Logic
+      window.addEventListener('load', () => {
+        const tl = gsap.timeline();
+        tl.to(".pre-text", {
+            y: -50,
+            duration: 1,
+            ease: "power4.inOut",
+            delay: 1
+          })
+          .to("#preloader", {
+            y: "-100%",
+            duration: 1.2,
+            ease: "expo.inOut"
+          })
+          .from(".main-title", {
+            opacity: 0,
+            y: 150,
+            duration: 1.5,
+            ease: "power4.out"
+          }, "-=0.5")
+          .from(".hero-meta", {
+            opacity: 0,
+            duration: 1
+          }, "-=1")
+          .to(".scroll-line", {
+            scaleY: 1,
+            duration: 1.5,
+            ease: "power4.out"
+          }, "-=1");
+      });
+
+      // Marquee Animation
+      gsap.to(".marquee", {
+        xPercent: -50,
+        repeat: -1,
+        duration: 20,
+        ease: "none",
+      });
+
+      // Scroll Reveal for Images
+      gsap.utils.toArray('.img-container').forEach(container => {
+        ScrollTrigger.create({
+          trigger: container,
+          start: "top 80%",
+          onEnter: () => container.querySelector('img').parentElement.classList.add('is-in-view')
+        });
+      });
+
+      // Scroll Parallax for Full Width Image
+      gsap.to(".fixed-bg", {
+        scrollTrigger: {
+          trigger: ".fixed-bg",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true
+        },
+        y: 100,
+        ease: "none"
+      });
+
+      // Manifesto Line Reveal
+      ScrollTrigger.create({
+        trigger: ".line-draw",
+        start: "top 90%",
+        onEnter: () => document.querySelector('.line-draw').classList.add('active')
+      });
+
+      // 4. Advanced Interaction: Magnetism (High End Detail)
+      const magnetics = document.querySelectorAll('.nav-link');
+      magnetics.forEach(item => {
+        item.addEventListener('mousemove', (e) => {
+          const rect = item.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          gsap.to(item, {
+            x: x * 0.3,
+            y: y * 0.3,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+        });
+        item.addEventListener('mouseleave', () => {
+          gsap.to(item, {
+            x: 0,
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+        });
+      });
+    </script>
+
+  </body>
+
+</html>
